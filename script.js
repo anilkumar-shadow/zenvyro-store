@@ -1,5 +1,6 @@
 // ZENVYRO starter store. Replace demo products and contact settings before launch.
 const WHATSAPP_NUMBER = "916367313589"; // +91 India country code
+const RAZORPAY_PAYMENT_LINK = "https://rzp.io/rzp/Xhf5Xw9"; // ₹299 payment link for one Starter Kit
 const products = [
   {
     id: 1, name: "Small Business Starter Kit", category: "templates",
@@ -47,10 +48,12 @@ document.getElementById("closeCart").onclick=()=>cartOverlay.classList.remove("o
 cartOverlay.addEventListener("click",e=>{if(e.target===cartOverlay)cartOverlay.classList.remove("open")});
 document.getElementById("checkoutButton").onclick=()=>{
   if(!cart.length){toast("Your cart is empty");return}
-  const lines = cart.map(x=>`• ${x.name} × ${x.qty} — ${money(x.price*x.qty)}`).join("\\n");
-  const total = money(cart.reduce((s,x)=>s+x.price*x.qty,0));
-  const message = `Hello ZENVYRO! I want to order:\\n${lines}\\nTotal: ${total}\\nPlease share payment and delivery instructions.`;
-  window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`, "_blank");
+  const total = cart.reduce((s,x)=>s+x.price*x.qty,0);
+  if(cart.length !== 1 || cart[0].qty !== 1 || total !== 299){
+    toast("This Razorpay link is for one Starter Kit (₹299). Adjust your cart to one kit.");
+    return;
+  }
+  window.open(RAZORPAY_PAYMENT_LINK, "_blank", "noopener,noreferrer");
 };
 document.querySelectorAll(".filter").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".filter").forEach(x=>x.classList.remove("active"));b.classList.add("active");renderProducts(b.dataset.filter)}));
 document.getElementById("menuToggle").onclick=()=>document.getElementById("mainNav").classList.toggle("open");
