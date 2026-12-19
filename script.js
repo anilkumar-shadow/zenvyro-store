@@ -1,21 +1,38 @@
 // ZENVYRO starter store. Replace demo products and contact settings before launch.
+const WHATSAPP_NUMBER = "916367313589"; // +91 India country code
 const products = [
-  {id:1,name:"Business Invoice Template",category:"templates",tag:"Editable template",price:199,desc:"A clean invoice layout for freelancers and small businesses.",art:"INVOICE",tone:"tone-lilac"},
-  {id:2,name:"Local SEO Starter Checklist",category:"seo",tag:"SEO resource",price:149,desc:"A practical checklist for improving local search foundations.",art:"SEO",tone:"tone-green"},
-  {id:3,name:"Creator Content Planner",category:"templates",tag:"Planning template",price:249,desc:"Plan content ideas, publishing dates and weekly priorities.",art:"PLAN",tone:"tone-peach"},
-  {id:4,name:"Website Launch Guide",category:"guides",tag:"PDF guide",price:299,desc:"A step-by-step guide to preparing a small business website.",art:"WEB",tone:"tone-blue"},
-  {id:5,name:"Keyword Research Worksheet",category:"seo",tag:"SEO worksheet",price:199,desc:"Organise search terms and map them to useful website pages.",art:"KEY",tone:"tone-yellow"},
-  {id:6,name:"Freelancer Proposal Template",category:"templates",tag:"Editable template",price:199,desc:"Structure project scope, deliverables and client expectations.",art:"PRO",tone:"tone-pink"}
+  {
+    id: 1, name: "Small Business Starter Kit", category: "templates",
+    tag: "Excel business toolkit", price: 299,
+    desc: "Invoice, quotation, stock manager, daily sales and expense tracker, plus a PDF user guide.",
+    art: "STARTER KIT", tone: "tone-lilac",
+    details: [
+      "Invoice template with automatic line totals",
+      "Quotation template with automatic totals",
+      "Stock manager with current-stock calculation",
+      "Daily sales and payment tracker",
+      "Expense tracker with category dropdowns",
+      "PDF user guide"
+    ]
+  }
 ];
 const cart = [];
 const productGrid = document.getElementById("productGrid");
 const cartOverlay = document.getElementById("cartOverlay");
 const money = n => "₹" + n.toLocaleString("en-IN");
 function renderProducts(filter="all"){
-  productGrid.innerHTML = products.filter(p=>filter==="all"||p.category===filter).map(p=>`
-    <article class="product-card"><div class="product-art ${p.tone}"><span>${p.art}</span></div>
-    <div class="product-info"><div class="product-tag">${p.tag}</div><h3>${p.name}</h3><p>${p.desc}</p>
-    <div class="product-bottom"><span class="price">${money(p.price)}</span><button class="add-button" data-add="${p.id}">+ Add to cart</button></div></div></article>`).join("");
+  const visible = products.filter(p=>filter==="all"||p.category===filter);
+  productGrid.innerHTML = visible.map(p=>`
+    <article class="product-card">
+      <div class="product-art ${p.tone}"><span>${p.art}</span></div>
+      <div class="product-info">
+        <div class="product-tag">${p.tag}</div>
+        <h3>${p.name}</h3>
+        <p>${p.desc}</p>
+        <ul class="product-features">${p.details.map(item=>`<li>${item}</li>`).join("")}</ul>
+        <div class="product-bottom"><span class="price">${money(p.price)}</span><button class="add-button" data-add="${p.id}">+ Add to cart</button></div>
+      </div>
+    </article>`).join("");
 }
 function renderCart(){
   document.getElementById("cartCount").textContent=cart.reduce((s,x)=>s+x.qty,0);
@@ -30,8 +47,10 @@ document.getElementById("closeCart").onclick=()=>cartOverlay.classList.remove("o
 cartOverlay.addEventListener("click",e=>{if(e.target===cartOverlay)cartOverlay.classList.remove("open")});
 document.getElementById("checkoutButton").onclick=()=>{
   if(!cart.length){toast("Your cart is empty");return}
-  // Add a real WhatsApp number here after the owner confirms it.
-  toast("Cart is working. Add your order contact before publishing.");
+  const lines = cart.map(x=>`• ${x.name} × ${x.qty} — ${money(x.price*x.qty)}`).join("\\n");
+  const total = money(cart.reduce((s,x)=>s+x.price*x.qty,0));
+  const message = `Hello ZENVYRO! I want to order:\\n${lines}\\nTotal: ${total}\\nPlease share payment and delivery instructions.`;
+  window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`, "_blank");
 };
 document.querySelectorAll(".filter").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".filter").forEach(x=>x.classList.remove("active"));b.classList.add("active");renderProducts(b.dataset.filter)}));
 document.getElementById("menuToggle").onclick=()=>document.getElementById("mainNav").classList.toggle("open");

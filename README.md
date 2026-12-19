@@ -1,20 +1,16 @@
-# ZENVYRO — Free starter storefront
+# ZENVYRO — India launch storefront
 
-A responsive static storefront built with plain HTML, CSS and JavaScript.
+## What's updated
+- Lists the first product: ZENVYRO Small Business Starter Kit (₹299).
+- Cart checkout opens WhatsApp with selected items and total.
+- WhatsApp destination: +91 6367313589.
+- Orders are requests only. Payment confirmation and file delivery are manual.
 
-## Preview locally
-1. Extract the ZIP.
-2. Open `index.html` in a browser.
+## Publish the update
+1. Extract this ZIP.
+2. Open the existing `zenvyro-store` GitHub repository.
+3. Upload and replace `index.html`, `styles.css`, `script.js`, and `README.md` in the repository root.
+4. Commit changes and wait for GitHub Pages to redeploy.
 
-## Before publishing
-- Replace demo product names, descriptions and prices in `script.js`.
-- Replace `hello@zenvyro.example` in `index.html` with a real contact email.
-- Add a WhatsApp order number and checkout message in `script.js` after confirming the number.
-- Add your own product files and clear delivery/refund terms.
-- Confirm brand/domain/trademark availability before public launch.
-
-## Free hosting
-GitHub Pages can host this static site for free. Create a public GitHub repository, upload these files to the repository root, then enable Pages in repository Settings.
-
-## Important limitations
-This is a front-end demo. It has a working sample product filter and cart, but no real payment gateway, customer accounts, protected downloads, order database or admin dashboard. Do not accept payments or promise automatic downloads until those systems are implemented and tested.
+## Important
+This site does not take online payments, create customer accounts, or deliver protected files automatically. Verify payment before sharing files. The email address in the contact button is still a placeholder and must be replaced before launch. Brand/domain/trademark availability has not been verified.
