@@ -1,12 +1,16 @@
-// ZENVYRO starter store. Replace demo products and contact settings before launch.
-const WHATSAPP_NUMBER = "916367313589"; // +91 India country code
-const RAZORPAY_PAYMENT_LINK = "https://rzp.io/rzp/Xhf5Xw9"; // ₹299 payment link for one Starter Kit
+// ZENVYRO storefront interactions
+const WHATSAPP_NUMBER = "916367313589";
+const RAZORPAY_PAYMENT_LINK = "https://rzp.io/rzp/Xhf5Xw9";
 const products = [
   {
-    id: 1, name: "Small Business Starter Kit", category: "templates",
-    tag: "Excel business toolkit", price: 299,
-    desc: "Invoice, quotation, stock manager, daily sales and expense tracker, plus a PDF user guide.",
-    art: "STARTER KIT", tone: "tone-lilac",
+    id: 1,
+    name: "Small Business Starter Kit",
+    category: "templates",
+    tag: "Excel business toolkit",
+    price: 299,
+    desc: "A practical starter pack for everyday small-business records and tracking.",
+    art: "STARTER KIT",
+    tone: "tone-lilac",
     details: [
       "Invoice template with automatic line totals",
       "Quotation template with automatic totals",
@@ -20,43 +24,121 @@ const products = [
 const cart = [];
 const productGrid = document.getElementById("productGrid");
 const cartOverlay = document.getElementById("cartOverlay");
-const money = n => "₹" + n.toLocaleString("en-IN");
-function renderProducts(filter="all"){
-  const visible = products.filter(p=>filter==="all"||p.category===filter);
-  productGrid.innerHTML = visible.map(p=>`
+const money = value => "₹" + Number(value).toLocaleString("en-IN");
+const cartCount = () => cart.reduce((sum, item) => sum + item.qty, 0);
+const cartTotal = () => cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+
+function toast(message) {
+  const node = document.getElementById("toast");
+  node.textContent = message;
+  node.classList.add("show");
+  window.setTimeout(() => node.classList.remove("show"), 2400);
+}
+function renderProducts(filter = "all") {
+  const visible = products.filter(product => filter === "all" || product.category === filter);
+  productGrid.innerHTML = visible.map(product => `
     <article class="product-card">
-      <div class="product-art ${p.tone}"><span>${p.art}</span></div>
+      <div class="product-art ${product.tone}" aria-hidden="true"><span>${product.art}</span></div>
       <div class="product-info">
-        <div class="product-tag">${p.tag}</div>
-        <h3>${p.name}</h3>
-        <p>${p.desc}</p>
-        <ul class="product-features">${p.details.map(item=>`<li>${item}</li>`).join("")}</ul>
-        <div class="product-bottom"><span class="price">${money(p.price)}</span><button class="add-button" data-add="${p.id}">+ Add to cart</button></div>
+        <div class="product-tag">${product.tag}</div>
+        <h3>${product.name}</h3>
+        <p>${product.desc}</p>
+        <ul class="product-features">${product.details.map(detail => `<li>${detail}</li>`).join("")}</ul>
+        <div class="product-bottom">
+          <span class="price">${money(product.price)}</span>
+          <button class="add-button" type="button" data-add="${product.id}">+ Add to cart</button>
+        </div>
       </div>
     </article>`).join("");
 }
-function renderCart(){
-  document.getElementById("cartCount").textContent=cart.reduce((s,x)=>s+x.qty,0);
-  document.getElementById("cartTotal").textContent=money(cart.reduce((s,x)=>s+x.price*x.qty,0));
-  document.getElementById("cartItems").innerHTML=cart.length?cart.map(x=>`<div class="cart-line"><span>${x.name} × ${x.qty}</span><span>${money(x.price*x.qty)} <button data-remove="${x.id}">Remove</button></span></div>`).join(""):'<p class="empty-cart">Your cart is waiting for something useful.</p>';
+function renderCart() {
+  document.getElementById("cartCount").textContent = cartCount();
+  document.getElementById("cartTotal").textContent = money(cartTotal());
+  document.getElementById("cartItems").innerHTML = cart.length ? cart.map(item => `
+    <div class="cart-line">
+      <span>${item.name} × ${item.qty}</span>
+      <span>${money(item.price * item.qty)}
+        <button type="button" data-decrease="${item.id}" aria-label="Decrease ${item.name} quantity">−</button>
+        <button type="button" data-increase="${item.id}" aria-label="Increase ${item.name} quantity">+</button>
+        <button type="button" data-remove="${item.id}">Remove</button>
+      </span>
+    </div>`).join("") : '<p class="empty-cart">Your cart is waiting for something useful.</p>';
+  const checkout = document.getElementById("checkoutButton");
+  checkout.textContent = cart.length === 1 && cart[0].qty === 1
+    ? "Pay ₹299 with Razorpay"
+    : "Send order on WhatsApp";
+  checkout.disabled = cart.length === 0;
+  checkout.style.opacity = cart.length === 0 ? ".55" : "1";
 }
-function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2200)}
-productGrid.addEventListener("click",e=>{const id=Number(e.target.dataset.add);if(!id)return;const p=products.find(x=>x.id===id);const found=cart.find(x=>x.id===id);found?found.qty++:cart.push({...p,qty:1});renderCart();toast("Added to your cart")});
-document.getElementById("cartItems").addEventListener("click",e=>{const id=Number(e.target.dataset.remove);if(!id)return;const i=cart.findIndex(x=>x.id===id);if(i>=0)cart.splice(i,1);renderCart()});
-document.getElementById("openCart").onclick=()=>cartOverlay.classList.add("open");
-document.getElementById("closeCart").onclick=()=>cartOverlay.classList.remove("open");
-cartOverlay.addEventListener("click",e=>{if(e.target===cartOverlay)cartOverlay.classList.remove("open")});
-document.getElementById("checkoutButton").onclick=()=>{
-  if(!cart.length){toast("Your cart is empty");return}
-  const total = cart.reduce((s,x)=>s+x.price*x.qty,0);
-  if(cart.length !== 1 || cart[0].qty !== 1 || total !== 299){
-    toast("This Razorpay link is for one Starter Kit (₹299). Adjust your cart to one kit.");
+productGrid.addEventListener("click", event => {
+  const button = event.target.closest("[data-add]");
+  if (!button) return;
+  const product = products.find(item => item.id === Number(button.dataset.add));
+  if (!product) return;
+  const existing = cart.find(item => item.id === product.id);
+  existing ? existing.qty++ : cart.push({ ...product, qty: 1 });
+  renderCart();
+  toast("Added to your cart");
+});
+document.getElementById("cartItems").addEventListener("click", event => {
+  const button = event.target.closest("[data-increase], [data-decrease], [data-remove]");
+  if (!button) return;
+  const id = Number(button.dataset.increase || button.dataset.decrease || button.dataset.remove);
+  const index = cart.findIndex(item => item.id === id);
+  if (index < 0) return;
+  if (button.hasAttribute("data-increase")) cart[index].qty++;
+  if (button.hasAttribute("data-decrease")) cart[index].qty--;
+  if (button.hasAttribute("data-remove") || cart[index].qty <= 0) cart.splice(index, 1);
+  renderCart();
+});
+document.getElementById("openCart").addEventListener("click", () => {
+  cartOverlay.classList.add("open");
+  document.getElementById("closeCart").focus();
+});
+function closeCart() {
+  cartOverlay.classList.remove("open");
+  document.getElementById("openCart").focus();
+}
+document.getElementById("closeCart").addEventListener("click", closeCart);
+cartOverlay.addEventListener("click", event => {
+  if (event.target === cartOverlay) closeCart();
+});
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && cartOverlay.classList.contains("open")) closeCart();
+});
+document.getElementById("checkoutButton").addEventListener("click", () => {
+  if (!cart.length) return;
+  if (cart.length === 1 && cart[0].qty === 1 && cart[0].price === 299) {
+    window.open(RAZORPAY_PAYMENT_LINK, "_blank", "noopener,noreferrer");
     return;
   }
-  window.open(RAZORPAY_PAYMENT_LINK, "_blank", "noopener,noreferrer");
-};
-document.querySelectorAll(".filter").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".filter").forEach(x=>x.classList.remove("active"));b.classList.add("active");renderProducts(b.dataset.filter)}));
-document.getElementById("menuToggle").onclick=()=>document.getElementById("mainNav").classList.toggle("open");
-document.querySelectorAll("#mainNav a").forEach(a=>a.addEventListener("click",()=>document.getElementById("mainNav").classList.remove("open")));
-document.getElementById("year").textContent=new Date().getFullYear();
-renderProducts();renderCart();
+  const lines = cart.map(item => `${item.name} × ${item.qty} — ${money(item.price * item.qty)}`);
+  const message = [
+    "Hello ZENVYRO, I would like to place this order:",
+    ...lines,
+    `Total: ${money(cartTotal())}`,
+    "Please confirm availability and payment instructions."
+  ].join("\n");
+  window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
+});
+document.querySelectorAll(".filter").forEach(button => {
+  button.addEventListener("click", () => {
+    document.querySelectorAll(".filter").forEach(item => item.classList.remove("active"));
+    button.classList.add("active");
+    renderProducts(button.dataset.filter);
+  });
+});
+document.getElementById("menuToggle").addEventListener("click", () => {
+  const nav = document.getElementById("mainNav");
+  const isOpen = nav.classList.toggle("open");
+  document.getElementById("menuToggle").setAttribute("aria-expanded", String(isOpen));
+});
+document.querySelectorAll("#mainNav a").forEach(link => {
+  link.addEventListener("click", () => {
+    document.getElementById("mainNav").classList.remove("open");
+    document.getElementById("menuToggle").setAttribute("aria-expanded", "false");
+  });
+});
+document.getElementById("year").textContent = new Date().getFullYear();
+renderProducts();
+renderCart();
