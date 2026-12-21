@@ -4,20 +4,21 @@ const RAZORPAY_PAYMENT_LINK = "https://rzp.io/rzp/Xhf5Xw9";
 const products = [
   {
     id: 1,
-    name: "Small Business Starter Kit",
+    name: "ZENVYRO Pro Smart Business Manager",
     category: "templates",
-    tag: "Excel business toolkit",
-    price: 299,
-    desc: "A practical starter pack for everyday small-business records and tracking.",
-    art: "STARTER KIT",
+    tag: "13-sheet business management toolkit",
+    price: 499,
+    desc: "A practical Excel business management system for shop owners, retailers, wholesalers, freelancers and online sellers.",
+    art: "PRO BUSINESS MANAGER",
     tone: "tone-lilac",
     details: [
-      "Invoice template with automatic line totals",
-      "Quotation template with automatic totals",
-      "Stock manager with current-stock calculation",
-      "Daily sales and payment tracker",
-      "Expense tracker with category dropdowns",
-      "PDF user guide"
+      "Dashboard and business settings",
+      "Invoice and quotation calculators",
+      "Product, stock and low-stock tracking",
+      "Customer and supplier records",
+      "Sales, payments, purchases and expenses",
+      "Profit calculator and monthly report",
+      "Hindi + English user guide"
     ]
   }
 ];
@@ -64,9 +65,7 @@ function renderCart() {
       </span>
     </div>`).join("") : '<p class="empty-cart">Your cart is waiting for something useful.</p>';
   const checkout = document.getElementById("checkoutButton");
-  checkout.textContent = cart.length === 1 && cart[0].qty === 1
-    ? "Pay ₹299 with Razorpay"
-    : "Send order on WhatsApp";
+  checkout.textContent = "Order on WhatsApp";
   checkout.disabled = cart.length === 0;
   checkout.style.opacity = cart.length === 0 ? ".55" : "1";
 }
@@ -108,10 +107,6 @@ document.addEventListener("keydown", event => {
 });
 document.getElementById("checkoutButton").addEventListener("click", () => {
   if (!cart.length) return;
-  if (cart.length === 1 && cart[0].qty === 1 && cart[0].price === 299) {
-    window.open(RAZORPAY_PAYMENT_LINK, "_blank", "noopener,noreferrer");
-    return;
-  }
   const lines = cart.map(item => `${item.name} × ${item.qty} — ${money(item.price * item.qty)}`);
   const message = [
     "Hello ZENVYRO, I would like to place this order:",
