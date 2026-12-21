@@ -1,20 +1,28 @@
-# ZENVYRO — India launch storefront
+# ZENVYRO — Storefront
 
-## What's updated
-- Lists the first product: ZENVYRO Small Business Starter Kit (₹299).
-- Cart checkout opens WhatsApp with selected items and total.
-- WhatsApp destination: +91 6367313589.
-- Orders are requests only. Payment confirmation and file delivery are manual.
+ZENVYRO is a static storefront for digital products and creative services.
 
-## Publish the update
-1. Extract this ZIP.
-2. Open the existing `zenvyro-store` GitHub repository.
-3. Upload and replace `index.html`, `styles.css`, `script.js`, and `README.md` in the repository root.
-4. Commit changes and wait for GitHub Pages to redeploy.
+## Current storefront
+- Product: ZENVYRO Small Business Starter Kit — ₹299.
+- Product details include invoice, quotation, stock, daily sales/payment and expense tracking templates, plus a PDF guide.
+- Responsive landing page, product filters, cart drawer and quantity controls.
+- Single Starter Kit checkout opens the configured Razorpay Payment Link.
+- Multi-item cart requests are sent to WhatsApp: +91 6367313589.
+- Contact enquiries open WhatsApp.
 
-## Important
-This site does not take online payments, create customer accounts, or deliver protected files automatically. Verify payment before sharing files. The email address in the contact button is still a placeholder and must be replaced before launch. Brand/domain/trademark availability has not been verified.
+## Publish
+This repository is configured for a static website. If GitHub Pages is enabled, changes to the `main` branch will be published according to the Pages build/deployment settings. Check **Settings → Pages** for the current source and deployment status.
 
+## Payment and delivery limitations
+- The Razorpay URL is a payment-link redirect for one Starter Kit priced at ₹299; it is not a dynamic checkout.
+- Payment status is not verified by this static site.
+- Digital files are not delivered automatically.
+- Verify each payment in the Razorpay Dashboard before manually sending the purchased files.
+- Never place Razorpay API secrets or private credentials in frontend files.
 
-## Razorpay checkout update
-The checkout button opens the configured Razorpay Payment Link for one ZENVYRO Small Business Starter Kit (₹299). This is a payment-link redirect, not an automatic payment verification or digital delivery integration. Verify payment in the Razorpay Dashboard before manually sending the ZIP and PDF guide. Never put Razorpay API secrets in these static website files.
+## Before public launch
+- Confirm the Razorpay link is active and the amount/product match.
+- Replace or add product assets and descriptions only after final product files are ready.
+- Test checkout on a phone and desktop.
+- Add a real support email and publish appropriate privacy, terms, refund and delivery policies.
+- Confirm domain and trademark availability separately.
