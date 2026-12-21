@@ -1,6 +1,6 @@
 // ZENVYRO storefront interactions
 const WHATSAPP_NUMBER = "916367313589";
-const RAZORPAY_PAYMENT_LINK = "https://rzp.io/rzp/Xhf5Xw9";
+const RAZORPAY_PAYMENT_LINK = "https://rzp.io/rzp/1zPbbqi2";
 const products = [
   {
     id: 1,
@@ -65,7 +65,7 @@ function renderCart() {
       </span>
     </div>`).join("") : '<p class="empty-cart">Your cart is waiting for something useful.</p>';
   const checkout = document.getElementById("checkoutButton");
-  checkout.textContent = "Order on WhatsApp";
+  checkout.textContent = cart.length === 1 && cart[0].qty === 1 ? "Pay ₹499 with Razorpay" : "Send order on WhatsApp";
   checkout.disabled = cart.length === 0;
   checkout.style.opacity = cart.length === 0 ? ".55" : "1";
 }
@@ -107,6 +107,10 @@ document.addEventListener("keydown", event => {
 });
 document.getElementById("checkoutButton").addEventListener("click", () => {
   if (!cart.length) return;
+  if (cart.length === 1 && cart[0].qty === 1 && cart[0].price === 499) {
+    window.open(RAZORPAY_PAYMENT_LINK, "_blank", "noopener,noreferrer");
+    return;
+  }
   const lines = cart.map(item => `${item.name} × ${item.qty} — ${money(item.price * item.qty)}`);
   const message = [
     "Hello ZENVYRO, I would like to place this order:",
