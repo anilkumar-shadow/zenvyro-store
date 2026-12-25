@@ -26,3 +26,8 @@ This repository is configured for a static website. If GitHub Pages is enabled, 
 - Test checkout on a phone and desktop.
 - Add a real support email and publish appropriate privacy, terms, refund and delivery policies.
 - Confirm domain and trademark availability separately.
+
+
+## Zero-budget launch operations
+- `ZENVYRO_LAUNCH_PLAYBOOK.md` — positioning, first offers, free tool stack, seven-day launch sprint, customer outreach and launch blockers.
+- `lead-tracker.csv` — blank prospect tracker template for researched, relevant business enquiries.
